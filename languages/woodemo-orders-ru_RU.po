@@ -1,0 +1,237 @@
+# WooDemo Orders — Russian Translation
+# Copyright (C) 2024 WooDemo Orders
+# This file is distributed under the same license as the WooDemo Orders plugin.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: WooDemo Orders 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-01-01 00:00+0000\n"
+"PO-Revision-Date: 2024-01-01 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Russian\n"
+"Language: ru_RU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+# ── Admin page ──
+
+msgid "Demo Orders"
+msgstr "Демо-заказы"
+
+msgid "WooDemo Orders"
+msgstr "WooDemo Orders"
+
+msgid "Generate realistic demo orders for WooCommerce testing and development."
+msgstr "Генерация реалистичных демо-заказов для тестирования и разработки WooCommerce."
+
+msgid "Products:"
+msgstr "Товары:"
+
+msgid "Orders:"
+msgstr "Заказы:"
+
+msgid "Users:"
+msgstr "Пользователи:"
+
+# ── General card ──
+
+msgid "General"
+msgstr "Основные"
+
+msgid "Quantity, dates, products per order."
+msgstr "Количество, даты, товаров в заказе."
+
+msgid "Orders are distributed evenly across the selected date range with realistic daily variation (±30%)."
+msgstr "Заказы равномерно распределяются по выбранному периоду с реалистичной дневной вариацией (±30%)."
+
+msgid "Number of Orders"
+msgstr "Количество заказов"
+
+msgid "Total orders to generate. Large numbers (1 000+) will be processed in batches of 5."
+msgstr "Общее количество заказов. Большие объёмы (1 000+) обрабатываются пакетами по 5."
+
+msgid "Start Date"
+msgstr "Дата начала"
+
+msgid "End Date"
+msgstr "Дата окончания"
+
+msgid "Min Products"
+msgstr "Мин. товаров"
+
+msgid "Minimum number of line items per order. Products are picked randomly from your catalog."
+msgstr "Минимальное количество позиций в заказе. Товары выбираются случайно из каталога."
+
+msgid "Max Products"
+msgstr "Макс. товаров"
+
+msgid "Max Total"
+msgstr "Макс. сумма"
+
+msgid "Cap the order total. If products exceed this amount, excess items are removed. Set 0 for no limit."
+msgstr "Ограничение суммы заказа. Если товары превышают эту сумму, лишние будут удалены. 0 — без ограничения."
+
+msgid "Suppress WooCommerce emails"
+msgstr "Подавить email-уведомления WooCommerce"
+
+msgid "Prevents sending real emails to generated customers."
+msgstr "Предотвращает отправку реальных писем сгенерированным клиентам."
+
+# ── Traffic Sources card ──
+
+msgid "Traffic Sources"
+msgstr "Источники трафика"
+
+msgid "Attributed in WooCommerce Analytics."
+msgstr "Атрибуция в аналитике WooCommerce."
+
+msgid "All"
+msgstr "Все"
+
+msgid "None"
+msgstr "Ничего"
+
+msgid "Google Ads"
+msgstr "Google Ads"
+
+msgid "Facebook Ads"
+msgstr "Facebook Ads"
+
+msgid "Instagram Ads"
+msgstr "Instagram Ads"
+
+msgid "TikTok Ads"
+msgstr "TikTok Ads"
+
+msgid "YouTube Ads"
+msgstr "YouTube Ads"
+
+msgid "Google Organic"
+msgstr "Google Органика"
+
+msgid "Bing Organic"
+msgstr "Bing Органика"
+
+msgid "Direct"
+msgstr "Прямой"
+
+msgid "Referral"
+msgstr "Реферал"
+
+msgid "Email Campaign"
+msgstr "Email-кампания"
+
+msgid "Social Organic"
+msgstr "Соцсети (органика)"
+
+# ── Countries card ──
+
+msgid "Customer Countries"
+msgstr "Страны покупателей"
+
+msgid "Realistic addresses, phone numbers, and names per country."
+msgstr "Реалистичные адреса, телефоны и имена для каждой страны."
+
+# ── Actions ──
+
+msgid "Generate Orders"
+msgstr "Сгенерировать заказы"
+
+# ── Modal ──
+
+msgid "Generating Orders"
+msgstr "Генерация заказов"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Preparing…"
+msgstr "Подготовка…"
+
+msgid "Created"
+msgstr "Создано"
+
+msgid "Orders / sec"
+msgstr "Заказов / сек"
+
+msgid "ETA"
+msgstr "Осталось"
+
+msgid "Generation complete!"
+msgstr "Генерация завершена!"
+
+msgid "View Orders"
+msgstr "Просмотр заказов"
+
+# ── JS i18n ──
+
+msgid "Generating orders…"
+msgstr "Генерация заказов…"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "orders"
+msgstr "заказов"
+
+msgid "orders created"
+msgstr "заказов создано"
+
+msgid "Start generating orders? This will create real WooCommerce orders."
+msgstr "Начать генерацию? Будут созданы реальные заказы WooCommerce."
+
+msgid "Please select at least one country."
+msgstr "Пожалуйста, выберите хотя бы одну страну."
+
+msgid "Please select at least one traffic source."
+msgstr "Пожалуйста, выберите хотя бы один источник трафика."
+
+# ── Generator messages ──
+
+msgid "Number of orders must be greater than 0."
+msgstr "Количество заказов должно быть больше 0."
+
+msgid "Invalid date format."
+msgstr "Неверный формат даты."
+
+msgid "End date must be on or after start date."
+msgstr "Дата окончания должна быть не раньше даты начала."
+
+msgid "Select at least one country."
+msgstr "Выберите хотя бы одну страну."
+
+msgid "Select at least one traffic source."
+msgstr "Выберите хотя бы один источник трафика."
+
+msgid "No published products found."
+msgstr "Опубликованные товары не найдены."
+
+msgid "No active payment gateways found."
+msgstr "Активные платёжные шлюзы не найдены."
+
+msgid "Generation session expired. Please start again."
+msgstr "Сессия генерации истекла. Пожалуйста, начните заново."
+
+msgid "All orders created."
+msgstr "Все заказы созданы."
+
+#, php-format
+msgid "Order #%1$s — %2$s (%3$d/%4$d)"
+msgstr "Заказ #%1$s — %2$s (%3$d/%4$d)"
+
+msgid "Error: "
+msgstr "Ошибка: "
+
+msgid "Demo order generated by WooDemo Orders."
+msgstr "Демо-заказ сгенерирован WooDemo Orders."
+
+msgid "Insufficient permissions."
+msgstr "Недостаточно прав."
+
+# ── Main plugin file ──
+
+msgid "WooDemo Orders requires WooCommerce to be installed and active."
+msgstr "WooDemo Orders требует установленного и активного WooCommerce."
