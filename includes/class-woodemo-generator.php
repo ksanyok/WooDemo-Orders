@@ -27,6 +27,7 @@ class WooDemo_Generator {
 			'google_ads' => [
 				'label'        => __( 'Google Ads', 'woodemo-orders' ),
 				'source_type'  => 'utm',
+				'origin'       => 'Google (cpc)',
 				'utm_source'   => 'google',
 				'utm_medium'   => 'cpc',
 				'utm_campaign' => 'google_ads_campaign',
@@ -35,6 +36,7 @@ class WooDemo_Generator {
 			'facebook_ads' => [
 				'label'        => __( 'Facebook Ads', 'woodemo-orders' ),
 				'source_type'  => 'utm',
+				'origin'       => 'Facebook (paid-social)',
 				'utm_source'   => 'facebook',
 				'utm_medium'   => 'paid-social',
 				'utm_campaign' => 'facebook_ads_campaign',
@@ -43,6 +45,7 @@ class WooDemo_Generator {
 			'instagram_ads' => [
 				'label'        => __( 'Instagram Ads', 'woodemo-orders' ),
 				'source_type'  => 'utm',
+				'origin'       => 'Instagram (paid-social)',
 				'utm_source'   => 'instagram',
 				'utm_medium'   => 'paid-social',
 				'utm_campaign' => 'instagram_ads_campaign',
@@ -51,6 +54,7 @@ class WooDemo_Generator {
 			'tiktok_ads' => [
 				'label'        => __( 'TikTok Ads', 'woodemo-orders' ),
 				'source_type'  => 'utm',
+				'origin'       => 'TikTok (paid-social)',
 				'utm_source'   => 'tiktok',
 				'utm_medium'   => 'paid-social',
 				'utm_campaign' => 'tiktok_ads_campaign',
@@ -59,6 +63,7 @@ class WooDemo_Generator {
 			'youtube_ads' => [
 				'label'        => __( 'YouTube Ads', 'woodemo-orders' ),
 				'source_type'  => 'utm',
+				'origin'       => 'YouTube (cpc)',
 				'utm_source'   => 'youtube',
 				'utm_medium'   => 'cpc',
 				'utm_campaign' => 'youtube_ads_campaign',
@@ -67,6 +72,7 @@ class WooDemo_Generator {
 			'google_organic' => [
 				'label'        => __( 'Google Organic', 'woodemo-orders' ),
 				'source_type'  => 'organic',
+				'origin'       => 'Google (organic)',
 				'utm_source'   => 'google',
 				'utm_medium'   => 'organic',
 				'utm_campaign' => '',
@@ -75,6 +81,7 @@ class WooDemo_Generator {
 			'bing_organic' => [
 				'label'        => __( 'Bing Organic', 'woodemo-orders' ),
 				'source_type'  => 'organic',
+				'origin'       => 'Bing (organic)',
 				'utm_source'   => 'bing',
 				'utm_medium'   => 'organic',
 				'utm_campaign' => '',
@@ -83,6 +90,7 @@ class WooDemo_Generator {
 			'direct' => [
 				'label'        => __( 'Direct', 'woodemo-orders' ),
 				'source_type'  => 'typein',
+				'origin'       => 'Direct',
 				'utm_source'   => '(direct)',
 				'utm_medium'   => '(none)',
 				'utm_campaign' => '',
@@ -91,6 +99,7 @@ class WooDemo_Generator {
 			'referral' => [
 				'label'        => __( 'Referral', 'woodemo-orders' ),
 				'source_type'  => 'referral',
+				'origin'       => 'Web referral',
 				'utm_source'   => '',
 				'utm_medium'   => 'referral',
 				'utm_campaign' => '',
@@ -99,6 +108,7 @@ class WooDemo_Generator {
 			'email_campaign' => [
 				'label'        => __( 'Email Campaign', 'woodemo-orders' ),
 				'source_type'  => 'utm',
+				'origin'       => 'Newsletter (email)',
 				'utm_source'   => 'newsletter',
 				'utm_medium'   => 'email',
 				'utm_campaign' => 'monthly_newsletter',
@@ -107,6 +117,7 @@ class WooDemo_Generator {
 			'social_organic' => [
 				'label'        => __( 'Social Organic', 'woodemo-orders' ),
 				'source_type'  => 'referral',
+				'origin'       => 'Facebook (social)',
 				'utm_source'   => 'facebook.com',
 				'utm_medium'   => 'social',
 				'utm_campaign' => '',
@@ -221,25 +232,20 @@ class WooDemo_Generator {
 			return new WP_Error( 'invalid', __( 'No published products found.', 'woodemo-orders' ) );
 		}
 
-		// Payment gateways
-		$gateways = WC()->payment_gateways()->get_available_payment_gateways();
-		$payment  = [];
-		foreach ( $gateways as $gw_id => $gw ) {
-			$payment[] = [ 'id' => $gw_id, 'title' => $gw->get_title() ];
-		}
-		if ( empty( $payment ) ) {
-			return new WP_Error( 'invalid', __( 'No active payment gateways found.', 'woodemo-orders' ) );
-		}
-
-		// Shipping methods
-		$all_methods = WC()->shipping()->get_shipping_methods();
-		$shipping    = [];
-		foreach ( $all_methods as $m ) {
-			if ( 'yes' === $m->enabled ) {
-				$shipping[] = [ 'id' => $m->id, 'title' => $m->method_title ];
+		// Payment gateways — use all enabled (get_available_payment_gateways needs cart context)
+		$all_gateways = WC()->payment_gateways()->payment_gateways();
+		$payment      = [];
+		foreach ( $all_gateways as $gw_id => $gw ) {
+			if ( 'yes' === $gw->enabled ) {
+				$payment[] = [ 'id' => $gw_id, 'title' => $gw->get_title() ];
 			}
 		}
-		// Shipping is optional — some stores have local pickup only or free shipping as default
+		if ( empty( $payment ) ) {
+			$payment[] = [ 'id' => 'cod', 'title' => __( 'Cash on delivery', 'woodemo-orders' ) ];
+		}
+
+		// Shipping zones → country-to-methods map
+		$shipping_map = self::build_shipping_map();
 
 		// Distribute orders across days with ±30 % variance
 		$base         = $total_orders / $days_count;
@@ -277,7 +283,7 @@ class WooDemo_Generator {
 			'sources'            => $sources,
 			'product_ids'        => $product_ids,
 			'payment_gateways'   => $payment,
-			'shipping_methods'   => $shipping,
+			'shipping_map'       => $shipping_map,
 			'min_products'       => max( 1, absint( $params['min_products'] ?? 1 ) ),
 			'max_products'       => max( 1, absint( $params['max_products'] ?? 5 ) ),
 			'max_order_total'    => floatval( $params['max_order_total'] ?? 0 ),
@@ -479,7 +485,14 @@ class WooDemo_Generator {
 				continue;
 			}
 
-			$qty = wp_rand( 1, 3 );
+			$qty_roll = wp_rand( 1, 100 );
+			if ( $qty_roll <= 70 ) {
+				$qty = 1;
+			} elseif ( $qty_roll <= 92 ) {
+				$qty = 2;
+			} else {
+				$qty = wp_rand( 3, 5 );
+			}
 
 			if ( $data['max_order_total'] > 0 ) {
 				$remaining = $data['max_order_total'] - $current_total;
@@ -504,18 +517,61 @@ class WooDemo_Generator {
 			}
 		}
 
-		// ---------- Payment ----------
-		$pg = $data['payment_gateways'][ array_rand( $data['payment_gateways'] ) ];
+		// ---------- Payment (weighted: online 70 %, offline 30 %) ----------
+		$online_pg  = [];
+		$offline_pg = [];
+		$offline_ids = [ 'cod', 'bacs', 'cheque' ];
+		foreach ( $data['payment_gateways'] as $pg_item ) {
+			if ( in_array( $pg_item['id'], $offline_ids, true ) ) {
+				$offline_pg[] = $pg_item;
+			} else {
+				$online_pg[] = $pg_item;
+			}
+		}
+		if ( ! empty( $online_pg ) && ! empty( $offline_pg ) ) {
+			$pg_pool = wp_rand( 1, 100 ) <= 70 ? $online_pg : $offline_pg;
+		} else {
+			$pg_pool = ! empty( $online_pg ) ? $online_pg : $offline_pg;
+		}
+		if ( empty( $pg_pool ) ) {
+			$pg_pool = $data['payment_gateways'];
+		}
+		$pg = $pg_pool[ array_rand( $pg_pool ) ];
 		$order->set_payment_method( $pg['id'] );
 		$order->set_payment_method_title( $pg['title'] );
 
-		// ---------- Shipping ----------
-		if ( ! empty( $data['shipping_methods'] ) ) {
-			$sh   = $data['shipping_methods'][ array_rand( $data['shipping_methods'] ) ];
+		// ---------- Shipping (zone-aware, warehouse-aware) ----------
+		$ship_methods = [];
+		if ( ! empty( $data['shipping_map'][ $country_code ] ) ) {
+			$ship_methods = $data['shipping_map'][ $country_code ];
+		} elseif ( ! empty( $data['shipping_map']['__fallback'] ) ) {
+			$ship_methods = $data['shipping_map']['__fallback'];
+		}
+
+		if ( ! empty( $ship_methods ) ) {
+			$sh   = $ship_methods[ array_rand( $ship_methods ) ];
 			$item = new WC_Order_Item_Shipping();
 			$item->set_method_title( $sh['title'] );
-			$item->set_method_id( $sh['id'] );
-			$item->set_total( 0 );
+			$item->set_method_id( $sh['instance_id'] );
+
+			$ship_cost = $sh['cost'];
+			if ( $ship_cost <= 0 && ! in_array( $sh['method_id'], [ 'free_shipping', 'local_pickup' ], true ) ) {
+				$ship_cost = wp_rand( 40, 350 ) / 10;
+			}
+			$item->set_total( $ship_cost );
+			$order->add_item( $item );
+
+			// Warehouse-based delivery (Nova Poshta, Meest, Justin, etc.)
+			if ( self::is_warehouse_shipping( $sh['method_id'] ) ) {
+				$order->set_shipping_address_1( self::generate_warehouse_address( $sh['method_id'] ) );
+				$order->set_shipping_address_2( '' );
+			}
+		} else {
+			// No zone matched — add generic flat rate so order has shipping.
+			$item = new WC_Order_Item_Shipping();
+			$item->set_method_title( __( 'Flat rate', 'woocommerce' ) );
+			$item->set_method_id( 'flat_rate' );
+			$item->set_total( wp_rand( 40, 200 ) / 10 );
 			$order->add_item( $item );
 		}
 
@@ -539,6 +595,16 @@ class WooDemo_Generator {
 			$order->update_meta_data( '_wc_order_attribution_utm_campaign',    $src['utm_campaign'] );
 		}
 		$order->update_meta_data( '_wc_order_attribution_referrer',            $referrer );
+
+		// Origin — display label used by WooCommerce Analytics
+		$origin = $src['origin'] ?? '';
+		if ( 'referral' === $src_key && ! empty( $referrer ) ) {
+			$host   = wp_parse_url( $referrer, PHP_URL_HOST ) ?: 'referral';
+			$origin = 'Referral: ' . $host;
+		}
+		if ( ! empty( $origin ) ) {
+			$order->update_meta_data( '_wc_order_attribution_origin', $origin );
+		}
 
 		// Session data
 		$site_url = home_url( '/' );
@@ -597,5 +663,136 @@ class WooDemo_Generator {
 			'date'     => $order_date,
 			'source'   => $src_key,
 		];
+	}
+
+	/* ---------------------------------------------------------------
+	 * Shipping zone helpers
+	 * ------------------------------------------------------------- */
+
+	/**
+	 * Build a map of country_code → [ shipping methods ] from WC zones.
+	 * Key '__fallback' holds methods for "rest of the world" (zone 0).
+	 */
+	private static function build_shipping_map(): array {
+		$map = [];
+
+		if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+			return $map;
+		}
+
+		$zones = WC_Shipping_Zones::get_zones();
+
+		foreach ( $zones as $zone_data ) {
+			$zone    = new WC_Shipping_Zone( $zone_data['id'] );
+			$methods = $zone->get_shipping_methods( true );
+
+			if ( empty( $methods ) ) {
+				continue;
+			}
+
+			$method_list = [];
+			foreach ( $methods as $m ) {
+				$cost = 0;
+				$raw  = $m->get_option( 'cost', '' );
+				if ( is_numeric( $raw ) ) {
+					$cost = (float) $raw;
+				}
+				$method_list[] = [
+					'instance_id' => $m->id . ':' . $m->get_instance_id(),
+					'method_id'   => $m->id,
+					'title'       => $m->get_title(),
+					'cost'        => $cost,
+				];
+			}
+
+			$countries = [];
+			foreach ( $zone->get_zone_locations() as $loc ) {
+				if ( 'country' === $loc->type ) {
+					$countries[] = $loc->code;
+				} elseif ( 'state' === $loc->type ) {
+					$parts = explode( ':', $loc->code );
+					if ( ! empty( $parts[0] ) ) {
+						$countries[] = $parts[0];
+					}
+				} elseif ( 'continent' === $loc->type ) {
+					$continents = WC()->countries->get_continents();
+					if ( isset( $continents[ $loc->code ]['countries'] ) ) {
+						$countries = array_merge( $countries, $continents[ $loc->code ]['countries'] );
+					}
+				}
+			}
+
+			$countries = array_unique( $countries );
+
+			foreach ( $countries as $cc ) {
+				if ( ! isset( $map[ $cc ] ) ) {
+					$map[ $cc ] = [];
+				}
+				$map[ $cc ] = array_merge( $map[ $cc ], $method_list );
+			}
+		}
+
+		// Zone 0 — rest of the world
+		$zone_zero    = new WC_Shipping_Zone( 0 );
+		$zero_methods = $zone_zero->get_shipping_methods( true );
+		$fallback     = [];
+		foreach ( $zero_methods as $m ) {
+			$cost = 0;
+			$raw  = $m->get_option( 'cost', '' );
+			if ( is_numeric( $raw ) ) {
+				$cost = (float) $raw;
+			}
+			$fallback[] = [
+				'instance_id' => $m->id . ':' . $m->get_instance_id(),
+				'method_id'   => $m->id,
+				'title'       => $m->get_title(),
+				'cost'        => $cost,
+			];
+		}
+		$map['__fallback'] = $fallback;
+
+		return $map;
+	}
+
+	/**
+	 * Check if a shipping method is warehouse/branch-based (Nova Poshta, Meest, etc.).
+	 */
+	private static function is_warehouse_shipping( string $method_id ): bool {
+		$patterns = [ 'nova_poshta', 'novaposhta', 'novapost', 'meest', 'justin', 'ukrposhta', 'pickup_point' ];
+		$lower    = strtolower( $method_id );
+		foreach ( $patterns as $p ) {
+			if ( false !== strpos( $lower, $p ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Generate a realistic warehouse/branch address string for Ukrainian carriers.
+	 */
+	private static function generate_warehouse_address( string $method_id ): string {
+		$lower = strtolower( $method_id );
+
+		if ( false !== strpos( $lower, 'nova_poshta' ) || false !== strpos( $lower, 'novaposhta' ) || false !== strpos( $lower, 'novapost' ) ) {
+			if ( wp_rand( 1, 100 ) <= 65 ) {
+				return 'Відділення Nova Poshta №' . wp_rand( 1, 50 );
+			}
+			return 'Поштомат Nova Poshta №' . wp_rand( 1000, 9999 );
+		}
+
+		if ( false !== strpos( $lower, 'meest' ) ) {
+			return 'Відділення Meest №' . wp_rand( 1, 30 );
+		}
+
+		if ( false !== strpos( $lower, 'justin' ) ) {
+			return 'Відділення Justin №' . wp_rand( 1, 50 );
+		}
+
+		if ( false !== strpos( $lower, 'ukrposhta' ) ) {
+			return 'Відділення Укрпошта №' . wp_rand( 1, 30 );
+		}
+
+		return 'Пункт видачі №' . wp_rand( 1, 50 );
 	}
 }
